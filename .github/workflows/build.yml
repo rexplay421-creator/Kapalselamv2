@@ -5,7 +5,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o KapalSelam_1.21.11_source.zip -d mod
+      - name: Siapkan source
+        run: |
+          zip=$(find . -maxdepth 1 -iname '*.zip' | sort | head -n 1)
+          if [ -n "$zip" ]; then
+            unzip -o "$zip" -d mod
+          elif [ -f build.gradle ]; then
+            mkdir mod
+            cp -r build.gradle settings.gradle gradle.properties src mod/
+          else
+            echo "::error::Zip source belum ada di repository. Upload dulu zip-nya."
+            ls -la
+            exit 1
+          fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
